@@ -1,0 +1,60 @@
+name: Dependency Security Check
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+  schedule:
+    # 매주 월요일 오전 9시에 실행
+    - cron: '0 0 * * 1'
+
+jobs:
+  # npm 보안 체크
+  npm-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run npm audit
+        run: npm audit --audit-level=moderate
+        continue-on-error: true  # 경고만 표시하고 실패시키지 않음
+
+  # Python 보안 체크 (필요시 주석 해제)
+  # pip-audit:
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #
+  #     - name: Setup Python
+  #       uses: actions/setup-python@v5
+  #       with:
+  #         python-version: '3.12'
+  #
+  #     - name: Install pip-audit
+  #       run: pip install pip-audit
+  #
+  #     - name: Run pip audit
+  #       run: pip-audit
+  #       continue-on-error: true
+
+  # Dependency Review (PR에서만 실행)
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependency Review
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: moderate

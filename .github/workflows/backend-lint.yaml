@@ -1,0 +1,41 @@
+name: Backend Lint
+
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - 'backend/**'
+      - 'pyproject.toml'
+  pull_request:
+    branches: [main, dev]
+    paths:
+      - 'backend/**'
+      - 'pyproject.toml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pylint
+          # requirements.txt가 있다면 주석 해제
+          # pip install -r requirements.txt
+
+      - name: Run Pylint
+        run: npm run lint:backend
+        # 또는 직접 실행:
+        # run: pylint backend/

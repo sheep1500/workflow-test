@@ -1,0 +1,44 @@
+name: PR Quality Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+jobs:
+  pr-validation:
+    # Draft PR은 건너뛰기
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # 전체 히스토리 필요
+
+      - name: Check PR size
+        id: pr-size
+        run: |
+          # PR에서 변경된 라인 수 계산
+          CHANGED_LINES=$(git diff --stat origin/${{ github.base_ref }}...HEAD | tail -1 | awk '{print $4+$6}')
+          echo "changed_lines=$CHANGED_LINES" >> $GITHUB_OUTPUT
+
+          # 500줄 이상이면 경고 (필요시 조정)
+          if [ "$CHANGED_LINES" -gt 500 ]; then
+            echo "::warning::Large PR detected ($CHANGED_LINES lines). Consider breaking it into smaller PRs."
+          fi
+
+      - name: Check branch name
+        run: |
+          BRANCH="${{ github.head_ref }}"
+
+          # 브랜치 명명 규칙 체크 (예: feat/, fix/, chore/ 등)
+          if [[ ! "$BRANCH" =~ ^(feat|fix|chore|docs|refactor|test|style)/.+ ]]; then
+            echo "::warning::Branch name '$BRANCH' doesn't follow convention (feat/*, fix/*, etc.)"
+          fi
+
+      - name: PR summary
+        run: |
+          echo "### PR Quality Summary" >> $GITHUB_STEP_SUMMARY
+          echo "- Changed lines: ${{ steps.pr-size.outputs.changed_lines }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Base branch: ${{ github.base_ref }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Head branch: ${{ github.head_ref }}" >> $GITHUB_STEP_SUMMARY

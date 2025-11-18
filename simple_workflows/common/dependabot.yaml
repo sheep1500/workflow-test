@@ -1,0 +1,39 @@
+# .github/dependabot.yml 파일로 복사해서 사용
+# 이 파일은 .github/workflows/가 아닌 .github/ 루트에 위치해야 함
+
+version: 2
+updates:
+  # npm 의존성 업데이트
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "npm"
+    # 자동 병합 설정 (마이너/패치만)
+    reviewers:
+      - "your-team-name"  # 팀명으로 변경
+
+  # Python 의존성 업데이트 (필요시 주석 해제)
+  # - package-ecosystem: "pip"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #     day: "monday"
+  #   open-pull-requests-limit: 10
+  #   labels:
+  #     - "dependencies"
+  #     - "python"
+
+  # GitHub Actions 업데이트
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    labels:
+      - "dependencies"
+      - "github-actions"
